@@ -1,43 +1,63 @@
-# BlazeChat 💬🔥
+# BlazeChat
 
-A modern, high-performance real-time chat application inspired by Apple's clean design and WhatsApp's functionality.
+A real-time chat app I built with React and Firebase, styled after WhatsApp with a glass-panel look. On top of normal messaging it has InterLink, a small campus-game feature where two friends share which zone of a map they're in.
 
-## 🌍 Live Demo
-**Check it out here:** [glittering-crumble-99325f.netlify.app](https://glittering-crumble-99325f.netlify.app)
+Live demo: [glittering-crumble-99325f.netlify.app](https://glittering-crumble-99325f.netlify.app)
 
----
+## What it does
 
-## ✨ Features
-- **Real-time Messaging:** Powered by Firebase Firestore for instant communication. ⚡
-- **Intelligent Avatars:** Integration with DiceBear & BigHeads API to generate unique, fun identities. 😄
-- **Google Auth:** Seamless login experience—no long forms required! 🔐
-- **Global State:** Managed efficiently with Zustand for a lag-free UI. 🧠
-- **Responsive Design:** Fully optimized for both desktop and mobile devices. 📱
+**Chat**
+- One-to-one messaging with live updates through Firestore
+- Sign up and log in with email and password
+- Add users, unread highlighting, and blocking
+- Emoji picker
+- Cartoon avatars from DiceBear, with a shuffle button on the sign-up form
 
----
+**InterLink**
+- Send an InterLink request from a chat. The other person has to accept.
+- Both of you open the same campus map, cut into an 8x6 grid of zones (A1 to H6).
+- Tap a zone to set where you are. Your avatar shows up in that zone on both screens, in your own colour, and the zone blinks for 10 seconds after you move.
+- After every 2 InterLinks there's a 30 minute cooldown. The button turns into a countdown.
+- Only the zone is shared, never exact location. Requests expire after 2 minutes, a link ends by itself after 15, and "Hide me" or "End" clears your zone.
 
-## 🛠️ Tech Stack
-<p align="left">
-  <img src="https://img.shields.io/badge/React-Frontend-61DAFB?style=for-the-badge&logo=react&logoColor=20232A">
-  <img src="https://img.shields.io/badge/Firebase-Backend-FFCA28?style=for-the-badge&logo=firebase&logoColor=000000">
-  <img src="https://img.shields.io/badge/State-Zustand-000000?style=for-the-badge&logo=zustand&logoColor=white">
-  <img src="https://img.shields.io/badge/Vite-Build_Tool-646CFF?style=for-the-badge&logo=vite&logoColor=white">
-</p>
+**Usernames and status**
+- Sign-up gives you a random Reddit-style name like `Brave-Falcon-4821`, with a dice button to roll a new one
+- Active / inactive dot next to every user. It updates from a heartbeat and whether the tab is visible, and you can switch to inactive yourself.
 
----
+## Built with
 
-## 🚀 How to use the AI Avatar feature
-1. Sign up or Log in.
-2. Go to your profile settings.
-3. Click the **"Shuffle"** button to generate a unique cartoon avatar dynamically from the DiceBear API.
-4. Save to update your identity across all chats!
+React 18, Vite, Firebase (Auth and Firestore), Zustand, DiceBear, emoji-picker-react, react-toastify.
 
----
+## How InterLink works
 
-## ⚙️ Installation & Setup
-1. Clone the repo: `git clone https://github.com/Surya-k-eng/BlazeChat.git`
-2. Install dependencies: `npm install`
-3. Create a `.env` file with your Firebase credentials.
-4. Start the dev server: `npm run dev`
+Each pair of users shares one Firestore document, `interlinks/{uidA_uidB}`, holding the request status, the start time and each person's zone. A manager component listens to requests and sessions, opens the map when a link goes live, and applies the cooldown. Each client only writes its own zone and its own counters.
 
-Made with ❤️ by [Surya](https://github.com/Surya-k-eng)
+## Running it locally
+
+1. `git clone https://github.com/Surya-k-eng/BlazeChat.git`
+2. `npm install`
+3. Add a `.env` file in the project root:
+   ```
+   VITE_API_KEY=your_firebase_web_api_key
+   ```
+4. `npm run dev`
+
+The Firebase project details (auth domain, project id and so on) are in `src/lib/firebase.js`, so swap those for your own project. In Firestore, signed-in users need read and write access to the `interlinks` collection, and each user needs to be able to update their own `users/{uid}` document.
+
+## Known limits
+
+- Zones are picked by tapping. They aren't GPS-verified, so anyone can claim any zone.
+- The cooldown is enforced in the client only.
+- The layout is built for desktop and isn't mobile-friendly yet.
+
+## Next
+
+- Real satellite map with GPS to pick the zone automatically
+- Dropping and collecting objects on the map
+- Mobile layout
+
+## Credits
+
+Starter icons and background come from Lama Dev's React Firebase chat template ([safak/react-firebase-chat](https://github.com/safak/react-firebase-chat)). Avatars are from [DiceBear](https://www.dicebear.com/).
+
+Made by [Surya](https://github.com/Surya-k-eng)
