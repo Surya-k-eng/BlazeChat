@@ -6,46 +6,33 @@ import { useUserStore } from "../../lib/userStore";
 import { doc } from "firebase/firestore";
 import { db } from "../../lib/firebase";
 import { useChatStore } from "../../lib/chatStore";
+import InterlinkButton from "../interlink/InterlinkButton";
+import { PresenceText } from "../presence/PresenceDot";
 
 const Chat = () => {
   const [open, setOpen] = useState(false);
   const [Text, setText] = useState("");
-  const [chat, setChat] = useState();   //? ✅ added
-  const {currentUser} = useUserStore()
-  const {chatID, user} = useChatStore()
-  const [incomingCall, setIncomingCall] = useState(null);
-  console.log(Text);
+  const [chat, setChat] = useState();
+  const { currentUser } = useUserStore()
+  const { chatID, user, isCurrentUserBlocked, isReceiverBlocked } = useChatStore()
+  const blocked = isCurrentUserBlocked || isReceiverBlocked;
   const endRef = useRef(null)
+  const sendingRef = useRef(false)
+
+  // scroll to the newest message whenever the conversation changes
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth" })
+  }, [chat])
 
   useEffect(() => {
-    if (!chatID || !currentUser) return;
-    const callDoc = doc(db, "voiceCalls", chatID);
-    const unsub = onSnapshot(callDoc, (snapshot) => {
-      const data = snapshot.data();
-      if (data && data.to === currentUser.id && !data.accepted) {
-        setIncomingCall(data);
-      }});
-      return () => unsub();
-    }, [chatID, currentUser]);
-
-  
-
-
-  useEffect(()=>{
-    endRef.current?.scrollIntoView({behavior:"smooth"})     
-  },[])
-
-  useEffect(()=>{
-
     if (!chatID) return;
-    const unSub = onSnapshot(doc(db,"chats",chatID),(res)=>{
+    const unSub = onSnapshot(doc(db, "chats", chatID), (res) => {
       setChat(res.data());
     });
-    return () =>{
+    return () => {
       unSub();
     };
-  },[chatID]);
-  console.log(chat)
+  }, [chatID]);
 
   const handleEmoji = (e) => {
     setText((prev) => prev + e.emoji);
@@ -53,67 +40,73 @@ const Chat = () => {
   };
 
   const handleSend = async () => {
-  if (Text === "" || !chatID || !currentUser) return;
+    const text = Text.trim();
+    if (!text || !chatID || !currentUser || !user || blocked || sendingRef.current) return;
 
-  try {
-    // push message to chat
-    await updateDoc(doc(db, "chats", chatID), {
-      messages: arrayUnion({
-        senderId: currentUser.id,
-        text: Text,
-        createdAt: Date.now()
-      })
-    });
+    sendingRef.current = true;
+    try {
+      // push message to chat
+      await updateDoc(doc(db, "chats", chatID), {
+        messages: arrayUnion({
+          senderId: currentUser.id,
+          text,
+          createdAt: Date.now()
+        })
+      });
 
-    // clear input
-    setText("");
+      // clear input
+      setText("");
 
-    // update last message in userChats
-    const userIDs = [currentUser.id,user.id]
+      // update last message in userChats
+      const userIDs = [currentUser.id, user.id]
 
-    for (const id of userIDs){
-    const userChatRef = doc(db, "userchats",id);
-    const userChatsSnapshot = await getDoc(userChatRef);
+      for (const id of userIDs) {
+        const userChatRef = doc(db, "userchats", id);
+        const userChatsSnapshot = await getDoc(userChatRef);
 
-    if (userChatsSnapshot.exists()) {
-      const userChatsData = userChatsSnapshot.data();
+        if (userChatsSnapshot.exists()) {
+          const userChatsData = userChatsSnapshot.data();
 
-      const chatIndex = userChatsData.chats.findIndex(
-        (c) => c.chatID === chatID
-      );
+          const chatIndex = userChatsData.chats.findIndex(
+            (c) => c.chatID === chatID
+          );
 
-      if (chatIndex !== -1) {
-        userChatsData.chats[chatIndex].lastMessage = Text;
-        userChatsData.chats[chatIndex].isSeen = id == false;
-        userChatsData.chats[chatIndex].updatedAt = Date.now();
+          if (chatIndex !== -1) {
+            userChatsData.chats[chatIndex].lastMessage = text;
+            // the sender has obviously seen it; the receiver hasn't
+            userChatsData.chats[chatIndex].isSeen = id === currentUser.id;
+            userChatsData.chats[chatIndex].updatedAt = Date.now();
 
-        await updateDoc(userChatRef, {
-          chats: userChatsData.chats,
-        });
+            await updateDoc(userChatRef, {
+              chats: userChatsData.chats,
+            });
+          }
+        }
       }
+    } catch (err) {
+      console.error("Error sending message:", err);
+    } finally {
+      sendingRef.current = false;
     }
-    }
-    
-  } catch (err) {
-    console.error("Error sending message:", err);
-  }
-};
-
-
+  };
 
   return (
     <div className="chat">
       {/* Top Section */}
       <div className="top">
         <div className="user">
-          <img src="./avatar.png" alt="User Avatar" />
+          <img 
+            src={user?.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${user?.username || 'default'}`} 
+            alt="User Avatar" 
+          />
           <div className="texts">
             <h1>{user?.username || "Unknown User"}</h1>
-            <p>BaseBall huh?</p>
+            {user?.id && <PresenceText uid={user.id} />}
           </div>
         </div>
 
         <div className="icons">
+          <InterlinkButton />
           <img src="./phone.png" alt="Phone" />
           <img src="./video.png" alt="Video Call" />
           <img src="./info.png" alt="Info" />
@@ -122,18 +115,14 @@ const Chat = () => {
 
       {/* Chat Messages */}
       <div className="center">
-        {chat?.messages.map((message) => (
-          <div className={`messages ${message.senderId === currentUser.id ? "own" : ""}`}key={message?.createdAt}>
+        {chat?.messages?.map((message, index) => (
+          <div className={`messages ${message.senderId === currentUser.id ? "own" : ""}`} key={`${message?.createdAt}-${index}`}>
             <div className="texts">
               <p>{message.text}</p>
             </div>
           </div>
-))}
+        ))}
 
-        
-        
-
-        
         <div ref={endRef}></div>
       </div>
 
@@ -147,9 +136,13 @@ const Chat = () => {
 
         <input
           type="text"
-          placeholder="Type a message"
+          placeholder={blocked ? "You can't send messages in this chat" : "Type a message"}
           value={Text}
+          disabled={blocked}
           onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") handleSend();
+          }}
         />
         <div className="emoji">
           <img
@@ -161,7 +154,7 @@ const Chat = () => {
             <EmojiPicker open={open} onEmojiClick={handleEmoji} />
           </div>
         </div>
-        <button className="sendButton" onClick={handleSend}>Send</button>
+        <button className="sendButton" onClick={handleSend} disabled={blocked}>Send</button>
         
       </div>
     </div>

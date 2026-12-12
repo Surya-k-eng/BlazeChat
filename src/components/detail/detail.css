@@ -1,5 +1,6 @@
 .detail {
-  flex: 1;
+  flex: 0 0 clamp(170px, 17%, 240px);
+  overflow-y: auto;
 
   .user {
     padding: 30px 20px;
@@ -18,10 +19,10 @@
   }
 
   .info {
-    padding: 20px;
+    padding: clamp(12px, 2vh, 20px);
     display: flex;
     flex-direction: column;
-    gap: 30px;
+    gap: 20px;
 
     .option {
       .title {

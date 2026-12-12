@@ -5,10 +5,12 @@ import { onSnapshot, doc, getDoc, updateDoc } from "firebase/firestore";
 import { db } from "../../../lib/firebase";
 import { useChatStore } from "../../../lib/chatStore";
 import { useUserStore } from "../../../lib/userStore";
+import { PresenceDot } from "../../presence/PresenceDot";
 
 const ChatList = () => {
   const [chats, setChats] = useState([]);
   const [addMode, setAddMode] = useState(false);
+  const [search, setSearch] = useState("");
   const { currentUser } = useUserStore();
   const { chatID, changeChat } = useChatStore();
 
@@ -66,7 +68,12 @@ const ChatList = () => {
       <div className="search">
         <div className="searchbar">
           <img src="./search.png" alt="search" />
-          <input type="text" placeholder="Search" />
+          <input
+            type="text"
+            placeholder="Search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
         </div>
         <img
           src={addMode ? "./minus.png" : "./plus.png"}
@@ -77,14 +84,24 @@ const ChatList = () => {
       </div>
 
       {/* Chat items */}
-      {chats.map((chat) => (
+      {chats
+        .filter((c) =>
+          (c.user?.username || "").toLowerCase().includes(search.trim().toLowerCase())
+        )
+        .map((chat) => (
         <div
           className="items"
           key={chat.chatID}
           onClick={() => handleSelect(chat)}
           style={{ backgroundColor: chat?.isSeen ? "transparent" : "#5183fe" }}
         >
-          <img src={chat.user?.avatar || "./avatar.png"} alt="avatar" />
+          <div className="avatarWrap">
+            <img
+              src={chat.user?.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${chat.user?.username}`}
+              alt="avatar"
+            />
+            {chat.receiverId && <PresenceDot uid={chat.receiverId} overlay />}
+          </div>
           <div className="texts">
             <span>{chat.user?.username || "Unknown User"}</span>
             <p>{chat.lastMessage || "No messages yet"}</p>

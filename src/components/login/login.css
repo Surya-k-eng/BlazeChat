@@ -2,8 +2,10 @@
     width: 100%;
     display: flex;
     width: 100%;
-    align-items: center;
+    align-items: stretch;
     gap: 100px;
+    min-height: 0;
+    overflow-y: auto;
 
     .item{
         flex:1;
@@ -11,6 +13,11 @@
         flex-direction: column;
         align-items: center;
         gap: 20px;
+        padding: 20px 0;
+
+        /* centre vertically, but let the column scroll instead of spilling out when the window is short */
+        > :first-child { margin-top: auto; }
+        > :last-child { margin-bottom: auto; }
 
     
 
@@ -67,16 +74,62 @@
 
         }
     }
-    .seperator {
-    border-left: 2px solid #dddddd35;
-    flex: 1.2;
-    display: flex;
-    justify-content: center; /* horizontally */
-    align-items: center; 
+    .separator {
+    align-self: center;
     height: 80%;
-    width: 2px;   /* vertically */
+    width: 2px;
+    flex-shrink: 0;
+    background-color: #dddddd35;
+    }
 
+    .avatar-preview {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+
+        img {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            object-fit: cover;
+            background-color: #f2f2f7;
+        }
+    }
+
+    .item form .shuffle-btn {
+        width: auto;
+        padding: 8px 16px;
     }
     
 
+}
+
+/* Short browser windows: tighten spacing so both forms fit inside the box */
+@media (max-height: 760px) {
+  .login .item,
+  .login .item form { gap: 12px; }
+  .login .item form input { padding: 14px 20px; }
+  .login .item form button { padding: 14px; }
+  .login .avatar-preview { gap: 6px; }
+  .login .avatar-preview img { width: 64px; height: 64px; }
+  .login .item form .shuffle-btn { padding: 6px 14px; }
+}
+
+/* ---- random username row (Reddit-style name + dice button) ---- */
+.login .item form .name-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+}
+.login .item form .name-row input { flex: 1; min-width: 0; }
+.login .item form .name-row .dice-btn {
+  width: auto;
+  padding: 0 16px;
+  font-size: 18px;
+  border-radius: 14px;
+}
+@media (max-height: 760px) {
+  .login .item form .name-row .dice-btn { padding: 0 12px; }
 }

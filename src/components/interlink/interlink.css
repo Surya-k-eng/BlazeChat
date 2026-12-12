@@ -1,161 +1,177 @@
-/* ----------------------- Chat Container ----------------------- */
-.chat {
-  flex: 2;
+/* everything is prefixed il* so nothing leaks into the normal chat styles */
+
+.il {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
   display: flex;
   flex-direction: column;
-  height: 100%;
   border-left: 1px solid #dddddd35;
   border-right: 1px solid #dddddd35;
-  overflow: hidden;
 }
 
-/* ----------------------- Top Section ----------------------- */
-.chat .top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 20px;
-}
-
-.chat .top .user {
+/* ---------- header ---------- */
+.ilTop {
   display: flex;
   align-items: center;
-  gap: 20px;
-  min-width: 0;
+  gap: 12px;
+  padding: clamp(10px, 1.8vh, 18px) clamp(12px, 1.5vw, 20px);
+  border-bottom: 1px solid #dddddd35;
 }
-
-.chat .top .user img {
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-.chat .top .user .avatarWrapper {
-  width: 100px;
-  height: 100px;
-  border-radius: 50%;
-  overflow: hidden;
-  flex-shrink: 0;
+.ilTitle { flex: 1; min-width: 0; }
+.ilTitle h1 { font-size: clamp(15px, 1.2vw, 18px); font-weight: 600; letter-spacing: .3px; }
+.ilTitle h1 span { font-weight: 400; color: #a9b4cc; }
+.ilTitle p { font-size: 12px; color: #a9b4cc; margin-top: 3px; display: flex; align-items: center; gap: 6px; }
+.liveDot { width: 8px; height: 8px; border-radius: 50%; background: #2ee66b; box-shadow: 0 0 8px #2ee66b; animation: ilPulse 1.4s infinite; }
+.ilBack, .ilEnd {
+  border: 1px solid rgba(255,255,255,.18);
+  background: rgba(17,25,40,.55);
+  color: #fff;
+  border-radius: 10px;
+  padding: 8px 14px;
   cursor: pointer;
+  font-size: 14px;
 }
+.ilBack:hover { background: rgba(17,25,40,.9); }
+.ilEnd { background: rgba(233,46,46,.5); border-color: rgba(233,46,46,.7); }
+.ilEnd:hover { background: rgba(233,46,46,.8); }
 
-.chat .top .user .avatarWrapper img,
-.chat .top .user .avatarWrapper svg {
-  width: 100%;
-  height: 100%;
+/* ---------- map stage ---------- */
+.ilStage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: #05080f;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
 }
+.ilStage.grabbing { cursor: grabbing; }
+.ilWorld { position: absolute; top: 0; left: 0; transform-origin: 0 0; will-change: transform; }
+.ilMap {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  filter: saturate(.75) brightness(.55) contrast(1.1);
+  pointer-events: none;
+}
+.ilGrid { position: absolute; inset: 0; overflow: visible; }
 
-.chat .top .user .texts {
+.ilLines line {
+  stroke: rgba(0, 229, 255, .55);
+  stroke-width: 1.2;
+  filter: drop-shadow(0 0 3px rgba(0, 229, 255, .8));
+}
+.ilLabel { font: 600 14px ui-monospace, Menlo, Consolas, monospace; fill: rgba(190, 245, 255, .75); pointer-events: none; }
+.ilHover { fill: rgba(255,255,255,.12); stroke: rgba(255,255,255,.6); stroke-width: 2; }
+
+.ilZone { fill: var(--c); fill-opacity: .22; stroke: var(--c); stroke-width: 3; }
+.ilZone.blink { animation: ilBlink .7s ease-in-out infinite; }
+
+.ilPin { pointer-events: none; }
+.ilPin .ring { fill: none; stroke: var(--c); stroke-width: 2; transform-origin: center; transform-box: fill-box; animation: ilRing 1.8s ease-out infinite; }
+.ilName { font: 700 15px sans-serif; fill: #fff; paint-order: stroke; stroke: #000; stroke-width: 4px; }
+
+/* radar sweep + vignette for the "cool" look */
+.ilScan {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to bottom, transparent 0%, rgba(0,229,255,.10) 50%, transparent 100%);
+  height: 30%;
+  animation: ilSweep 5s linear infinite;
+  mix-blend-mode: screen;
+}
+.ilVignette { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 90px 20px rgba(0,0,0,.65); }
+
+.ilZoom { position: absolute; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 6px; }
+.ilZoom button {
+  width: 34px; height: 34px; border-radius: 10px; border: 1px solid rgba(255,255,255,.25);
+  background: rgba(10,16,28,.8); color: #fff; font-size: 20px; cursor: pointer;
+}
+.ilZoom button:hover { background: rgba(30,45,75,.95); }
+
+/* ---------- bottom HUD ---------- */
+.ilHud {
+  border-top: 1px solid #dddddd35;
+  padding: clamp(8px, 1.6vh, 16px) clamp(12px, 1.5vw, 20px);
   display: flex;
   flex-direction: column;
-  gap: 5px;
-}
-
-.chat .top .user .texts h1 {
-  font-size: 18px;
-  font-weight: 500;
-}
-
-.chat .top .user .texts p {
-  font-size: 14px;
-  font-weight: 300;
-  color: #a5a5a5;
-}
-
-.chat .top .icons {
-  display: flex;
-  gap: 20px;
-}
-
-.chat .top .icons img {
-  width: 20px;
-  height: 20px;
-  cursor: pointer;
-}
-
-/* ----------------------- Center Section ----------------------- */
-.chat .center {
-  flex: 1;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  overflow: hidden; /* ensures zoomed image does not escape */
-  position: relative;
-  background: #000; /* base background when image moves */
-}
-
-/* ----------------------- Map Section ----------------------- */
-.map-section {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  justify-content: flex-start; /* JS handles exact positioning */
-  align-items: flex-start;
-  overflow: hidden;
-  background: #000;
-  position: relative;
-}
-
-.map-image {
-  position: absolute; /* absolute to move freely via transform */
-  top: 0;
-  left: 0;
-  width: auto; /* will be scaled in JS */
-  height: auto;
-  max-width: none;
-  max-height: none;
-  object-fit: cover; /* fills container, no black bars */
-  transition: transform 0.15s ease-in-out;
-  cursor: grab;
-}
-
-/* ----------------------- Divider ----------------------- */
-.divider {
-  border: none;
-  border-top: 1px solid #ccc;
-  margin: 0;
-}
-
-/* ----------------------- Bottom / Send Section ----------------------- */
-.chat .bottom {
-  display: flex;
-  align-items: center;
-  padding: 10px 20px;
   gap: 10px;
 }
-
-.chat .bottom input {
-  flex: 1;
-  padding: 10px;
-  border-radius: 8px;
-  border: 1px solid #ccc;
-  outline: none;
+.ilPlayers { display: flex; gap: 12px; flex-wrap: wrap; }
+.ilPlayer {
+  flex: 1; min-width: 180px;
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 12px; border-radius: 12px;
+  background: rgba(17,25,40,.55);
+  border: 1px solid var(--c);
+  box-shadow: 0 0 14px -4px var(--c);
 }
+.ilPlayer .av { position: relative; flex-shrink: 0; }
+.ilPlayer img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; display: block; border: 2px solid var(--c); }
+.ilPlayer .tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ilPlayer b { font-size: 14px; }
+.ilPlayer span { font-size: 12px; color: #b9c3da; }
+.ilPlayer em { font-style: normal; color: var(--c); font-weight: 700; }
 
-.chat .sendButton {
-  padding: 10px 20px;
-  background-color: #4e0eff;
-  border: none;
-  border-radius: 10px;
-  color: white;
-  font-weight: 500;
-  cursor: pointer;
+.ilActions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ilHint { flex: 1; font-size: 12px; color: #9fb0cf; min-width: 160px; }
+.ilActions button {
+  border: 1px solid rgba(255,255,255,.2); background: rgba(17,25,40,.55); color: #fff;
+  border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 13px;
 }
+.ilActions button:hover:not(:disabled) { background: rgba(17,25,40,.9); }
+.ilActions button:disabled { opacity: .4; cursor: not-allowed; }
 
-.chat .sendButton:disabled {
-  background-color: #e20a0a85;
-  cursor: not-allowed;
+/* ---------- invites (floating, top right of the app) ---------- */
+.ilInvites { position: absolute; top: 14px; right: 14px; z-index: 50; display: flex; flex-direction: column; gap: 10px; }
+.ilInvite {
+  display: flex; align-items: center; gap: 12px;
+  max-width: 400px; padding: 12px 14px; border-radius: 14px;
+  background: rgba(10,16,28,.92);
+  border: 1px solid rgba(0,229,255,.6);
+  box-shadow: 0 0 24px -6px rgba(0,229,255,.7);
+  animation: ilSlide .3s ease-out;
 }
+.ilInvite img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; }
+.ilInviteText { flex: 1; font-size: 14px; display: flex; flex-direction: column; gap: 3px; }
+.ilInviteText small { font-size: 11px; color: #9fb0cf; }
+.ilInviteBtns { display: flex; flex-direction: column; gap: 6px; }
+.ilInviteBtns button { border: none; border-radius: 8px; padding: 6px 12px; color: #fff; cursor: pointer; font-size: 13px; }
+.ilInviteBtns .yes { background: #1db954; }
+.ilInviteBtns .no { background: rgba(255,255,255,.15); }
 
-/* ----------------------- Emoji Picker ----------------------- */
-.emoji {
-  position: relative;
+/* ---------- header button in the normal chat ---------- */
+.linkBtn {
+  display: inline-flex; align-items: center; gap: 6px;
+  border: 1px solid rgba(0,229,255,.5);
+  background: rgba(0,229,255,.12);
+  color: #d9fbff; font-size: 12px; font-weight: 600;
+  border-radius: 20px; padding: 5px 12px 5px 8px; cursor: pointer;
+  transition: background .2s, box-shadow .2s;
 }
+.linkBtn img { width: 18px !important; height: 18px !important; }
+.linkBtn:hover { background: rgba(0,229,255,.25); box-shadow: 0 0 12px rgba(0,229,255,.5); }
+.linkBtn.live { border-color: #2ee66b; background: rgba(46,230,107,.18); animation: ilPulseBox 1.6s infinite; }
+.linkBtn.wait { border-color: #ffd24d; background: rgba(255,210,77,.15); }
+.linkBtn.cool { border-color: rgba(255,255,255,.25); background: rgba(255,255,255,.08); color: #b9c3da; font-variant-numeric: tabular-nums; }
 
-.picker {
-  position: absolute;
-  bottom: 40px;
-  left: 0;
-  z-index: 100;
+/* ---------- InterLink card in the right panel ---------- */
+.linkCard {
+  padding: 12px; border-radius: 12px;
+  background: rgba(17,25,40,.5);
+  border: 1px solid rgba(0,229,255,.3);
+  display: flex; flex-direction: column; gap: 8px; font-size: 13px;
 }
+.linkCard b { font-size: 14px; }
+.linkCard .pips { display: flex; gap: 6px; }
+.linkCard .pip { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(0,229,255,.7); }
+.linkCard .pip.used { background: #00e5ff; box-shadow: 0 0 8px #00e5ff; }
+.linkCard small { color: #9fb0cf; }
+
+/* ---------- animations ---------- */
+@keyframes ilBlink { 0%, 100% { fill-opacity: .15; } 50% { fill-opacity: .8; } }
+@keyframes ilRing { 0% { transform: scale(.9); opacity: .9; } 100% { transform: scale(2.1); opacity: 0; } }
+@keyframes ilSweep { 0% { transform: translateY(-100%); } 100% { transform: translateY(420%); } }
+@keyframes ilPulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@keyframes ilPulseBox { 0%, 100% { box-shadow: 0 0 0 0 rgba(46,230,107,.5); } 50% { box-shadow: 0 0 12px 3px rgba(46,230,107,.5); } }
+@keyframes ilSlide { from { transform: translateX(30px); opacity: 0; } to { transform: none; opacity: 1; } }

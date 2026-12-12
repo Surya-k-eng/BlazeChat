@@ -1,6 +1,6 @@
-.list
-{
-    flex:1; 
-    display: flex;
-    flex-direction: column;
+.list {
+  flex: 0 0 clamp(250px, 26%, 340px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }

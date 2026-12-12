@@ -1,5 +1,7 @@
 .chat {
-  flex: 2;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
   border-right: 1px solid #dddddd35;
   border-left: 1px solid #dddddd35;
   height: 100%;
@@ -7,45 +9,57 @@
   flex-direction: column;
 
   .top {
-    padding: 20px;
+    padding: clamp(10px, 2vh, 20px) clamp(12px, 1.5vw, 20px);
     display: flex;
-    align-items: center; 
+    align-items: center;
     justify-content: space-between;
+    gap: 12px;
     border-bottom: 1px solid #dddddd35;
 
     .user {
       display: flex;
       align-items: center;
-      gap: 20px;
+      gap: clamp(10px, 1.2vw, 20px);
+      min-width: 0;
 
       img {
-        width: 60px;
-        height: 60px;
+        width: clamp(40px, 6vh, 56px);
+        height: clamp(40px, 6vh, 56px);
         border-radius: 50%;
         object-fit: cover;
+        flex-shrink: 0;
       }
 
       .texts {
         display: flex;
         flex-direction: column;
-        gap: 5px;
+        gap: 4px;
+        min-width: 0;
 
-        span {
-          font-size: 18px;
+        span, h1 {
+          font-size: clamp(15px, 1.2vw, 18px);
           font-weight: 500;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
         }
 
         p {
-          font-size: 14px;
+          font-size: 13px;
           font-weight: 300;
           color: #a5a5a5;
+          display: flex;
+          align-items: center;
+          gap: 6px;
         }
       }
     }
 
     .icons {
       display: flex;
-      gap: 20px;
+      align-items: center;
+      gap: clamp(10px, 1.2vw, 18px);
+      flex-shrink: 0;
 
       img {
         width: 20px;
@@ -56,12 +70,13 @@
   }
 
   .center {
-    padding: 20px;
+    padding: clamp(12px, 2vh, 20px) clamp(12px, 1.5vw, 20px);
     flex: 1;
+    min-height: 0;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 20px;
+    gap: clamp(10px, 1.6vh, 18px);
     overflow-y: auto;
     scroll-behavior: smooth;
 
@@ -71,9 +86,7 @@
       margin: 0;
       flex-direction: column;
 
-      span{
-        font-size: 13px;
-    }
+      span { font-size: 13px; }
 
       &.own {
         align-self: flex-end;
@@ -83,14 +96,6 @@
           color: white;
           padding: 10px;
           border-radius: 10px;
-
-
-          p{
-            padding: 20px;
-            border-radius: 10px;
-          }
-
-    
         }
       }
 
@@ -110,53 +115,58 @@
         border-radius: 10px;
         background-color: #59a8b6;
 
-        img{
-            width: 100%;
-            height: 300px;
-            border-radius: 10px;
-            object-fit: cover;
+        p { overflow-wrap: anywhere; }
+
+        img {
+          width: 100%;
+          height: 300px;
+          border-radius: 10px;
+          object-fit: cover;
         }
       }
     }
   }
 
   .bottom {
-    padding: 20px;
+    padding: clamp(10px, 2vh, 20px) clamp(12px, 1.5vw, 20px);
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: clamp(8px, 1vw, 15px);
     border-top: 1px solid #dddddd35;
 
     .icons {
       display: flex;
-      gap: 20px;
+      gap: clamp(10px, 1.2vw, 18px);
 
       img {
-        width: 30px;
-        height: 30px;
+        width: 26px;
+        height: 26px;
         cursor: pointer;
       }
     }
 
     input {
       flex: 1;
-      max-width: 60%;
-      padding: 15px 20px;
+      min-width: 0;
+      padding: clamp(10px, 1.8vh, 15px) 20px;
       border-radius: 10px;
       border: none;
       outline: none;
       background-color: rgba(17, 25, 40, 0.329);
       color: white;
-      font-size: 16px;
+      font-size: 15px;
     }
 
     .emoji {
       position: relative;
 
+      img { width: 26px; height: 26px; cursor: pointer; }
+
       .picker {
         position: absolute;
         bottom: 40px;
-        left: 0;
+        right: 0;
         z-index: 1000;
       }
     }
@@ -167,11 +177,10 @@
       border: none;
       outline: none;
       color: white;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 500;
       border-radius: 10px;
       cursor: pointer;
     }
   }
 }
-

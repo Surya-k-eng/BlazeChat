@@ -6,31 +6,66 @@
     "Lucida Sans Unicode", Geneva, Verdana, sans-serif;
 }
 
-body{
-  background-image:url("/bg.jpg");
-  display:flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
+html, body, #root {
+  height: 100%;
 }
 
-.container{
-  width:80vw;
-  background-color:rgba(17, 25, 40, 0.75);
-  backdrop-filter:blur(19px) saturate(180%);
-  height:90vh;
-  border-radius:12px;
-  margin: 20px auto;
+body {
+  background-image: url("/bg-new.jpeg");
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  color: white;
+  overflow: hidden;
+}
+
+#root {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* The app box is sized from the viewport, so it fills the window at any zoom level
+   instead of being a fixed 80vw/90vh slab with fixed-pixel contents. */
+.container {
+  position: relative;
+  width: min(96vw, 1500px);
+  height: min(92vh, 900px);
+  background-color: rgba(17, 25, 40, 0.75);
+  backdrop-filter: blur(19px) saturate(180%);
+  border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.125);
   display: flex;
   flex-direction: row;
-  justify-content: center;
+  justify-content: flex-start;
+  overflow: hidden;
 }
 
-.loading{
+.list, .chat, .detail, .empty-chat {
+  min-width: 0;
+  min-height: 0;
+}
+
+.empty-chat {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #a5a5a5;
+  font-size: clamp(14px, 1.2vw, 18px);
+  border-left: 1px solid #dddddd35;
+  border-right: 1px solid #dddddd35;
+}
+
+.loading {
   padding: 50px;
   font-size: 36px;
   border-radius: 10px;
-  background-color: rgba(17, 25, 40,0.9);
-  margin-top: 50%;
+  background-color: rgba(17, 25, 40, 0.9);
 }
+
+/* narrow windows: drop the right-hand panel so chat keeps its room */
+@media (max-width: 1000px) {
+  .detail { display: none; }
+}
+

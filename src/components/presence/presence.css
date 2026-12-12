@@ -1,0 +1,19 @@
+.presenceDot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+
+  &.on { background: #2ee66b; box-shadow: 0 0 8px #2ee66b; }
+  &.off { background: #7b8499; }
+
+  &.overlay {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 13px;
+    height: 13px;
+    border: 2px solid #1b2436;
+  }
+}

@@ -1,15 +1,15 @@
-import { auth } from "../../lib/firebase";
+import { logout } from "../../lib/session";
+import { useLinkStore } from "../../lib/linkStore";
+import { LINKS_BEFORE_COOLDOWN } from "../../lib/interlink";
+import { formatClock, useNow } from "../../lib/useNow";
 import "./detail.css";
+import "../interlink/interlink.css";
 
 const Detail = () => {
-  const handleLogout = async () => {
-    try {
-      await auth.signOut();
-      console.log("Signed out successfully");
-    } catch (err) {
-      console.error("Logout failed:", err);
-    }
-  };
+  const { meData, session } = useLinkStore();
+  const now = useNow(1000);
+  const used = meData?.interlinkCount || 0;
+  const cooldown = Math.max(0, (meData?.interlinkCooldownUntil || 0) - now);
 
   return (
     <div className="detail">
@@ -17,8 +17,20 @@ const Detail = () => {
         {/* User info removed */}
       </div>
       <div className="info">
-        {/* Other options removed */}
-        <button className="logout" onClick={handleLogout}>
+        <div className="linkCard">
+          <b>InterLink</b>
+          <div className="pips">
+            {Array.from({ length: LINKS_BEFORE_COOLDOWN }, (_, i) => (
+              <span key={i} className={`pip ${i < used || cooldown > 0 || meData?.cooldownPending ? "used" : ""}`} />
+            ))}
+          </div>
+          <small>
+            {session ? "Link in progress"
+              : cooldown > 0 ? `Cooldown ${formatClock(cooldown)}`
+              : `${LINKS_BEFORE_COOLDOWN - used} left before a 30 min cooldown`}
+          </small>
+        </div>
+        <button className="logout" onClick={logout}>
           Logout
         </button>
       </div>

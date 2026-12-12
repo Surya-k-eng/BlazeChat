@@ -1,17 +1,21 @@
 import { create } from "zustand";
-import { doc, getDoc } from "firebase/firestore";
-import { db } from "./firebase"; // or wherever you defined db
 import { useUserStore } from "./userStore";
 
-export const useChatStore = create((set) => ({
+const initialState = {
   chatID: null,
   user: null,
   isCurrentUserBlocked: false,
   isReceiverBlocked: false,
+};
+
+export const useChatStore = create((set) => ({
+  ...initialState,
 
   changeChat: (chatID, user) => {
-    
     const currentUser = useUserStore.getState().currentUser;
+
+    // the other user's document may be missing; do nothing instead of crashing
+    if (!user || !currentUser) return;
 
     // check if current user is blocked
     if (user.blocked?.includes(currentUser.id)) {
@@ -33,15 +37,13 @@ export const useChatStore = create((set) => ({
       });
     }
 
-    console.log("yeahhhh")
-    set({
-            chatID,
-            user,
-            isCurrentUserBlocked: false,
-            isReceiverBlocked: false,
-        });
     // default case: no blocking
-    
+    set({
+      chatID,
+      user,
+      isCurrentUserBlocked: false,
+      isReceiverBlocked: false,
+    });
   },
 
   changeBlock: () => {
@@ -50,4 +52,6 @@ export const useChatStore = create((set) => ({
       isReceiverBlocked: !state.isReceiverBlocked,
     }));
   },
+
+  resetChat: () => set(initialState),
 }));

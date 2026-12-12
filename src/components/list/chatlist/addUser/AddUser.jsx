@@ -1,5 +1,6 @@
 import "./addUser.css";
-import { collection, query, where, getDocs, setDoc, serverTimestamp, updateDoc, arrayUnion } from "firebase/firestore";
+import { collection, query, where, getDocs, getDoc, setDoc, serverTimestamp, updateDoc, arrayUnion } from "firebase/firestore";
+import { toast } from "react-toastify";
 import { useState } from "react";
 import { db } from "../../../../lib/firebase";
 import { doc } from "firebase/firestore";
@@ -10,10 +11,24 @@ const AddUser = () => {
   const {currentUser} = useUserStore()
 
   const handleAdd = async()=>{
+    if (!user || !currentUser) return;
+
+    if (user.id === currentUser.id) {
+      toast.info("You can't start a chat with yourself.");
+      return;
+    }
 
     const chatRef = collection(db,"chats")
     const userChatRef = collection(db,"userchats")
     try{
+      // don't create a second chat with someone you already chat with
+      const mySnap = await getDoc(doc(userChatRef, currentUser.id));
+      const alreadyChatting = mySnap.data()?.chats?.some((c) => c.receiverId === user.id);
+      if (alreadyChatting) {
+        toast.info("You already have a chat with this user.");
+        return;
+      }
+
       const newChatRef = doc(chatRef)
 
       await setDoc(newChatRef,{
@@ -39,18 +54,20 @@ const AddUser = () => {
         }),
       });
 
-      console.log(newChatRef.id)
+      setUser(null);
 
     }catch(err)
     {
-      console.log(err)
+      console.error(err)
+      toast.error("Couldn't add this user. Please try again.");
     }
   }
 
   const handleSearch = async (e) => {
     e.preventDefault();
     const formData = new FormData(e.target);
-    const username = formData.get("username");
+    const username = String(formData.get("username") || "").trim();
+    if (!username) return;
 
     try {
       const userRef = collection(db, "users");
@@ -75,14 +92,18 @@ const AddUser = () => {
       </form>
 
       {user && (
-        <div className="User">
-          <div className="detail">
-            <img src="./avatar.png" alt="avatar" />
-            <span>{user.username}</span>
-          </div>
-          <button onClick={handleAdd}>Add User</button>
-        </div>
-      )}
+  <div className="user">
+    <div className="detail">
+      {/* Use the avatar from the found user object */}
+      <img 
+  src={user.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${user.username}`} 
+  alt="avatar" 
+/>
+      <span>{user.username}</span>
+    </div>
+    <button onClick={handleAdd}>Add User</button>
+  </div>
+)}
     </div>
   );
 };
